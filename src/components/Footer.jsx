@@ -3,10 +3,10 @@ import {
   FaFacebook,
   FaInstagram,
   FaTiktok,
-  FaTwitterSquare,
 } from "react-icons/fa";
 import { Link, useNavigate } from "react-router-dom";
 import { useSelector } from "react-redux";
+import logo from "../assets/logo.png";
 
 const Footer = () => {
   const navigate = useNavigate();
@@ -31,7 +31,7 @@ const Footer = () => {
         <div>
           <Link to="/">
             <img
-              src="/src/assets/logo.png"
+              src={logo}
               alt="Beauty Corner Logo"
               className="w-20 mb-2"
             />
