@@ -6,6 +6,7 @@ import axios from 'axios'
 import { toast } from './ui/toast'
 import { useDispatch, useSelector } from 'react-redux'
 import { setUser } from '@/redux/userSlice'
+import logo from '../assets/logo.png'
 
 const Navbar = () => {
   const { user } = useSelector(store => store.user)
@@ -37,7 +38,7 @@ const Navbar = () => {
         {/* logo section */}
         <Link to="/" className="shrink-0">
           <img
-            src="/src/assets/logo.png"
+            src={logo}
             alt="Logo"
             className="w-11 sm:w-[60px] md:w-[70px] h-auto object-contain"
           />
