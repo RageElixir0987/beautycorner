@@ -2,6 +2,7 @@ import React from "react"
 import { useNavigate } from "react-router-dom"
 import { ArrowRight } from "lucide-react"
 import { Button } from "./ui/button"
+import heroImg from "../assets/hero1.png"
 
 const Hero = () => {
     const navigate = useNavigate()
@@ -31,7 +32,7 @@ const Hero = () => {
 
                     <div className="relative flex justify-center">
                         <img
-                            src="src/assets/hero1.png"
+                            src={heroImg}
                             alt="Hero Image"
                             className="w-full max-w-[260px] sm:max-w-[360px] md:max-w-[480px] h-auto rounded-lg object-contain"
                         />
