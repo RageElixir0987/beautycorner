@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import FilterSidebar from '@/components/FilterSidebar';
+import { Search, X } from 'lucide-react';
 
 import {
     Select,
@@ -9,7 +10,7 @@ import {
     SelectTrigger,
     SelectValue,
 } from "@/components/ui/select";
-import { toast } from '@/components/ui/toast'
+import { toast } from '@/components/ui/toast';
 import ProductCard from '@/components/ProductCard';
 import axios from 'axios';
 
@@ -17,15 +18,15 @@ import { useDispatch, useSelector } from 'react-redux';
 import { setProducts } from '@/redux/productSlice';
 
 const Products = () => {
-    const { products } = useSelector(store => store.product)
+    const { products } = useSelector(store => store.product);
     const [allProducts, setAllProducts] = useState([]);
     const [loading, setLoading] = useState(false);
-    const [search, setSearch] = useState("")
-    const [category, setCategory] = useState("All")
-    const [brand, setBrand] = useState("All")
-    const [priceRange, setPriceRange] = useState([0, 9999])
+    const [search, setSearch] = useState("");
+    const [category, setCategory] = useState("All");
+    const [brand, setBrand] = useState("All");
+    const [priceRange, setPriceRange] = useState([0, 9999]);
     const [sortOrder, setSortOrder] = useState('');
-    const dispatch = useDispatch()
+    const dispatch = useDispatch();
 
     const getAllProducts = async () => {
         try {
@@ -41,9 +42,8 @@ const Products = () => {
                         ? res.data.products
                         : []
                 );
-                dispatch(setProducts(res.data.products))
+                dispatch(setProducts(res.data.products));
             }
-
         } catch (error) {
             console.log("Products Error:", error);
             toast.error(
@@ -55,30 +55,38 @@ const Products = () => {
     };
 
     useEffect(() => {
-        if (allProducts.length === 0) return
+        if (allProducts.length === 0) return;
 
-        let filtered = [...allProducts]
+        let filtered = [...allProducts];
 
         if (search.trim() !== "") {
-            filtered = filtered.filter(p => p.productName?.toLowerCase().includes(search.toLowerCase()))
+            const query = search.toLowerCase();
+            filtered = filtered.filter(
+                p =>
+                    p.productName?.toLowerCase().includes(query) ||
+                    p.brand?.toLowerCase().includes(query) ||
+                    p.category?.toLowerCase().includes(query)
+            );
         }
 
         if (category !== "All") {
-            filtered = filtered.filter(p => p.category === category)
+            filtered = filtered.filter(p => p.category === category);
         }
         if (brand !== "All") {
-            filtered = filtered.filter(p => p.brand === brand)
+            filtered = filtered.filter(p => p.brand === brand);
         }
-        filtered = filtered.filter(p => p.productPrice >= priceRange[0] && p.productPrice <= priceRange[1])
+        filtered = filtered.filter(
+            p => p.productPrice >= priceRange[0] && p.productPrice <= priceRange[1]
+        );
 
         if (sortOrder === "Low to High") {
-            filtered.sort((a, b) => a.productPrice - b.productPrice)
+            filtered.sort((a, b) => a.productPrice - b.productPrice);
         } else if (sortOrder === "High to Low") {
-            filtered.sort((a, b) => b.productPrice - a.productPrice)
+            filtered.sort((a, b) => b.productPrice - a.productPrice);
         }
 
-        dispatch(setProducts(filtered))
-    }, [search, category, brand, sortOrder, priceRange, allProducts, dispatch])
+        dispatch(setProducts(filtered));
+    }, [search, category, brand, sortOrder, priceRange, allProducts, dispatch]);
 
     useEffect(() => {
         getAllProducts();
@@ -106,10 +114,31 @@ const Products = () => {
                 {/* Main Products Section */}
                 <div className='flex flex-col flex-1 min-w-0 w-full'>
 
-                    {/* Sort Products */}
-                    <div className='flex justify-end mb-4'>
+                    {/* Search Bar & Sort Controls */}
+                    <div className='flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 mb-4'>
+                        <div className='relative flex-1 max-w-md'>
+                            <Search className='w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none' />
+                            <input
+                                type="text"
+                                value={search}
+                                onChange={(e) => setSearch(e.target.value)}
+                                placeholder="Search products, brands, or categories..."
+                                className='w-full pl-9 pr-9 py-2 text-sm bg-white border border-gray-200 rounded-md shadow-xs focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent'
+                            />
+                            {search && (
+                                <button
+                                    type="button"
+                                    onClick={() => setSearch("")}
+                                    aria-label="Clear search"
+                                    className='text-gray-400 hover:text-gray-600 absolute right-2.5 top-1/2 -translate-y-1/2 cursor-pointer'
+                                >
+                                    <X className='w-4 h-4' />
+                                </button>
+                            )}
+                        </div>
+
                         <Select onValueChange={(value) => setSortOrder(value)}>
-                            <SelectTrigger className="w-full max-w-[200px] bg-white">
+                            <SelectTrigger className="w-full sm:w-[200px] bg-white">
                                 <SelectValue placeholder="Sort by Price" />
                             </SelectTrigger>
 
@@ -129,7 +158,6 @@ const Products = () => {
 
                     {/* Products Grid */}
                     <div className='grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2.5 sm:gap-4 lg:gap-6'>
-
                         {loading ? (
                             Array.from({ length: 8 }).map((_, index) => (
                                 <ProductCard
@@ -137,7 +165,7 @@ const Products = () => {
                                     loading={true}
                                 />
                             ))
-                        ) : allProducts.length > 0 ? (
+                        ) : products.length > 0 ? (
                             products.map((product) => (
                                 <ProductCard
                                     key={product._id}
@@ -150,7 +178,6 @@ const Products = () => {
                                 No products found.
                             </p>
                         )}
-
                     </div>
 
                 </div>
